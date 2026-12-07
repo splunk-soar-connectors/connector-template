@@ -1,49 +1,19 @@
-<img src="logo_dark.svg" width="300">
+# SOAR SDK App Template
 
-# SOAR App Template
+This repository is a starter template for Splunk SOAR apps built with the SOAR SDK. Its app structure and metadata were generated with `soarapps init`.
 
-Welcome to the Splunk SOAR App Template repository. This template helps you quickly create new SOAR apps by handling the basic setup.
+## Create an app from this template
 
-## Getting Started
+Use GitHub's **Use this template** action to create a repository. On its first push to `main`, the setup workflow updates the project and app names from the new repository name, assigns a fresh app ID, updates the development tools, and removes itself.
 
-### 1. Create a new repository from this template
+The generated app code is in `src/app.py`. Add app actions and asset fields there, and update `pyproject.toml` when the app needs runtime dependencies. The package entry point is `src.app:app`.
 
-Click the "Use this template" button at the top of this repository to create a new repository based on this template.
-
-### 2. Choose repository name
-
-Names should be lowercase and ideally not use characters like underscores or dashes. `ciscosma` is an example repo name. The repository name you choose will be automatically applied to all template files when the setup workflow runs. For example, if you name your repository `ciscosma`, the template files will be renamed accordingly:
-
-- `template_connector.py` → `ciscosma_connector.py`
-- `template.json` → `ciscosma.json`
-- etc...
-
-### 3. Initial Setup (Automatic)
-
-After creating your repository, the `setup-from-template.yml` GitHub workflow will automatically:
-
-- Setup repository files for your connector
-- Update development tools to the latest version
-- Cleanup
-
-### 4. Customize Your App
-
-Once the workflow completes, work can begin:
-
-- Update `your_repo_name.json` to:
-
-  - Modify app information (appid, name, description, vendor, etc...)
-  - Configure authentication parameters
-  - Add logo files
-
-- Start developing 🚀
+For a new SDK app outside this template, run `soarapps init` and follow its guided setup.
 
 ## Contributing
 
-Please have a look at our [Contributing Guide](https://github.com/Splunk-SOAR-Apps/.github/blob/main/.github/CONTRIBUTING.md) for guidelines if you are interested in contributing, raising issues, or learning more about open-source SOAR apps.
+Please see the [Splunk SOAR Connectors contribution guide](https://github.com/splunk-soar-connectors/.github/blob/main/.github/CONTRIBUTING.md).
 
-Please also review our [Conventions](https://github.com/Splunk-SOAR-Apps/.github/blob/main/.github/CONTRIBUTING.md) to ensure you follow up-to-date standards.
+## License
 
-## Legal and License
-
-This SOAR App is licensed under the Apache 2.0 license. Please see our [Contributing Guide](https://github.com/Splunk-SOAR-Apps/.github/blob/main/.github/CONTRIBUTING.md#legal-notice) for further details.
+This app is licensed under Apache 2.0. See [LICENSE](LICENSE).
