@@ -1,59 +1,73 @@
-name: Setup Repository
+name: Set Up Repository
+
 on:
   push:
     branches:
-      - main  # Runs only on the first push (created from template)
+      - main
 
 permissions:
   contents: write
-  actions: write
-  repository-projects: write
-  pull-requests: write
 
 jobs:
-  setup_repo:
+  setup-repository:
     if: ${{ github.event.repository.name != 'connector-template' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-      - name: Rename template files and update references
+      - name: Update app metadata for this repository
+        env:
+          APP_NAME: ${{ github.event.repository.name }}
         run: |
-          REPO_NAME=$(basename $GITHUB_REPOSITORY)
-          for file in template_*; do
-            [ -e "$file" ] && mv "$file" "${REPO_NAME}_${file#template_}"
-          done
+          APP_ID=$(python -c 'import uuid; print(uuid.uuid4())')
+          export APP_ID
+          python - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
 
-          for file in template.*; do
-            [ -e "$file" ] && mv "$file" "${REPO_NAME}.${file#template.}"
-          done
+          app_name = re.sub(r"[-_.]+", "-", os.environ["APP_NAME"].lower())
+          app_id = os.environ["APP_ID"]
 
-          find . -type f \( -name "*.py" -o -name "*.json" \) | xargs grep -l "template" | while read file; do
-            sed -i "s/template-/${REPO_NAME}-/g" "$file"
-            sed -i "s/template_/${REPO_NAME}_/g" "$file"
-            sed -i "s/_template/_${REPO_NAME}/g" "$file"
-            sed -i "s/template\./${REPO_NAME}./g" "$file"
-            sed -i "s/Template/${REPO_NAME^}/g" "$file"
-            sed -i "s/TEMPLATE/${REPO_NAME^^}/g" "$file"
-          done
+          project_file = Path("pyproject.toml")
+          project = project_file.read_text()
+          project = re.sub(
+              r'^name = .+$', f"name = {json.dumps(app_name)}", project, count=1, flags=re.MULTILINE
+          )
+          project = re.sub(
+              r'^description = .+$',
+              f"description = {json.dumps(app_name + ' SOAR SDK app')}",
+              project,
+              count=1,
+              flags=re.MULTILINE,
+          )
+          project_file.write_text(project)
 
-          if [ -f "CONNECTOR_README.md" ]; then
-            sed -i "s/template App/${REPO_NAME} App/g" CONNECTOR_README.md
+          lock_file = Path("uv.lock")
+          lock = lock_file.read_text()
+          lock = re.sub(
+              r'^name = "template"$',
+              f"name = {json.dumps(app_name)}",
+              lock,
+              count=1,
+              flags=re.MULTILINE,
+          )
+          lock_file.write_text(lock)
 
-            if [ -f "README.md" ]; then
-              rm README.md
-            fi
-            mv CONNECTOR_README.md README.md
-            echo "Updated and renamed CONNECTOR_README.md to README.md"
-          else
-            echo "CONNECTOR_README.md not found, skipping update"
-          fi
+          app_file = Path("src/app.py")
+          app = app_file.read_text()
+          app = re.sub(r"App\(name='[^']+'", f"App(name={app_name!r}", app, count=1)
+          app = re.sub(r"product_name='[^']+'", f"product_name={app_name!r}", app, count=1)
+          app = re.sub(r"appid='[0-9a-fA-F-]+'", f"appid={app_id!r}", app, count=1)
+          app_file.write_text(app)
+          PY
 
-          git config --global user.name "github-actions"
-          git config --global user.email "github-actions@github.com"
-          git add .
-          git commit -m "chore(ci): rename template files"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pyproject.toml src/app.py
+          git commit -m "chore: initialize app metadata from repository name"
           git push
 
       - name: Update dev-cicd-tools to latest version
@@ -65,19 +79,18 @@ jobs:
 
           echo "Latest dev-cicd-tools tag: $LATEST_TAG"
 
-          # Update pre-commit config to use the latest tag
           if [ -f ".pre-commit-config.yaml" ]; then
-            sed -i "s|rev: main|rev: $LATEST_TAG|" .pre-commit-config.yaml
+            sed -i "/repo: https:\/\/github.com\/phantomcyber\/dev-cicd-tools/{n;s|rev: .*|rev: $LATEST_TAG|;}" .pre-commit-config.yaml
             git add .pre-commit-config.yaml
-            git commit -m "chore(ci): update dev-cicd-tools to latest version ($LATEST_TAG)"
-            git push
-          else
-            echo ".pre-commit-config.yaml file not found, skipping update"
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: update dev-cicd-tools to latest version ($LATEST_TAG)"
+              git push
+            fi
           fi
 
-      - name: Delete this setup workflow
+      - name: Remove template setup workflow
         run: |
-          rm -rf .github/workflows/setup-from-template.yml
-          git add .
-          git commit -m "chore(ci): clean up setup work"
+          rm .github/workflows/setup-from-template.yml
+          git add .github/workflows/setup-from-template.yml
+          git commit -m "chore: remove template setup workflow"
           git push

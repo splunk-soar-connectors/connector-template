@@ -1,49 +1,52 @@
-<img src="logo_dark.svg" width="300">
+# template
 
-# SOAR App Template
+Publisher: Splunk Inc. <br>
+Connector Version: 1.0.0 <br>
+Product Vendor: Splunk Inc. <br>
+Product Name: template <br>
+Minimum Product Version: 7.0.0
 
-Welcome to the Splunk SOAR App Template repository. This template helps you quickly create new SOAR apps by handling the basic setup.
+A template SOAR SDK app
 
-## Getting Started
+### Supported Actions
 
-### 1. Create a new repository from this template
+[test connectivity](#action-test-connectivity) - test connectivity
 
-Click the "Use this template" button at the top of this repository to create a new repository based on this template.
+## action: 'test connectivity'
 
-### 2. Choose repository name
+test connectivity
 
-Names should be lowercase and ideally not use characters like underscores or dashes. `ciscosma` is an example repo name. The repository name you choose will be automatically applied to all template files when the setup workflow runs. For example, if you name your repository `ciscosma`, the template files will be renamed accordingly:
+Type: **test** <br>
+Read only: **True**
 
-- `template_connector.py` → `ciscosma_connector.py`
-- `template.json` → `ciscosma.json`
-- etc...
+Basic test for app.
 
-### 3. Initial Setup (Automatic)
+#### Action Parameters
 
-After creating your repository, the `setup-from-template.yml` GitHub workflow will automatically:
+No parameters are required for this action
 
-- Setup repository files for your connector
-- Update development tools to the latest version
-- Cleanup
+#### Action Output
 
-### 4. Customize Your App
+DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
+--------- | ---- | -------- | --------------
+action_result.status | string | | success failure |
+action_result.message | string | | |
+summary.total_objects | numeric | | 1 |
+summary.total_objects_successful | numeric | | 1 |
 
-Once the workflow completes, work can begin:
+______________________________________________________________________
 
-- Update `your_repo_name.json` to:
+Auto-generated Splunk SOAR Connector documentation.
 
-  - Modify app information (appid, name, description, vendor, etc...)
-  - Configure authentication parameters
-  - Add logo files
+Copyright 2026 Splunk Inc.
 
-- Start developing 🚀
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
 
-## Contributing
+http://www.apache.org/licenses/LICENSE-2.0
 
-Please have a look at our [Contributing Guide](https://github.com/Splunk-SOAR-Apps/.github/blob/main/.github/CONTRIBUTING.md) for guidelines if you are interested in contributing, raising issues, or learning more about open-source SOAR apps.
-
-Please also review our [Conventions](https://github.com/Splunk-SOAR-Apps/.github/blob/main/.github/CONTRIBUTING.md) to ensure you follow up-to-date standards.
-
-## Legal and License
-
-This SOAR App is licensed under the Apache 2.0 license. Please see our [Contributing Guide](https://github.com/Splunk-SOAR-Apps/.github/blob/main/.github/CONTRIBUTING.md#legal-notice) for further details.
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and limitations under the License.
